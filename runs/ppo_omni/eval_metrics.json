@@ -1,0 +1,13 @@
+{
+  "run": "ppo_omni",
+  "algo": "ppo",
+  "kinematics": "omni",
+  "episodes": 100,
+  "eval_seed_base": 10000,
+  "success_rate": 0.84,
+  "collision_rate": 0.1,
+  "timeout_rate": 0.06,
+  "avg_steps": 140.2,
+  "avg_return": 37.94,
+  "avg_path_efficiency": 0.9684
+}

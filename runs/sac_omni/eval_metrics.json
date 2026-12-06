@@ -1,0 +1,13 @@
+{
+  "run": "sac_omni",
+  "algo": "sac",
+  "kinematics": "omni",
+  "episodes": 100,
+  "eval_seed_base": 10000,
+  "success_rate": 0.84,
+  "collision_rate": 0.11,
+  "timeout_rate": 0.05,
+  "avg_steps": 144.0,
+  "avg_return": 36.64,
+  "avg_path_efficiency": 0.9352
+}

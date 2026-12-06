@@ -1,0 +1,15 @@
+{
+  "source_run": "sac_omni",
+  "algo": "sac",
+  "kinematics": "omni",
+  "obs_dim": 20,
+  "act_dim": 3,
+  "torchscript": "exports/sac_omni.ts",
+  "onnx": null,
+  "action_scaling": [
+    "omni",
+    0.5,
+    0.35,
+    1.0
+  ]
+}

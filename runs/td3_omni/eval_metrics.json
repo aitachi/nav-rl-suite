@@ -1,0 +1,13 @@
+{
+  "run": "td3_omni",
+  "algo": "td3",
+  "kinematics": "omni",
+  "episodes": 100,
+  "eval_seed_base": 10000,
+  "success_rate": 0.84,
+  "collision_rate": 0.12,
+  "timeout_rate": 0.04,
+  "avg_steps": 127.2,
+  "avg_return": 37.01,
+  "avg_path_efficiency": 0.9198
+}

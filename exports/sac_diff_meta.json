@@ -1,0 +1,14 @@
+{
+  "source_run": "sac_diff",
+  "algo": "sac",
+  "kinematics": "diff",
+  "obs_dim": 20,
+  "act_dim": 2,
+  "torchscript": "exports/sac_diff.ts",
+  "onnx": null,
+  "action_scaling": [
+    "diff",
+    0.55,
+    1.6
+  ]
+}

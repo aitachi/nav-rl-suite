@@ -1,0 +1,12 @@
+rl_planner:
+  ros__parameters:
+    policy_path: exports/ppo_diff.ts
+    kinematics: diff        # diff | omni
+    ray_count: 16
+    lidar_range: 3.0
+    rate_hz: 20.0
+    cmd_smoothing: 0.35
+    scan_topic: /scan
+    goal_topic: /goal_pose
+    odom_topic: /odom
+    odom_frame: odom

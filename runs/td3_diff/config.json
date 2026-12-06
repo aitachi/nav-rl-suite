@@ -1,0 +1,11 @@
+{
+  "algo": "td3",
+  "kinematics": "diff",
+  "steps": 200000,
+  "seed": 1,
+  "n_envs": 1,
+  "sb3": "TD3",
+  "started": "2026-12-07 02:23:40",
+  "wall_time_s": 858.0,
+  "fps": 233.1
+}

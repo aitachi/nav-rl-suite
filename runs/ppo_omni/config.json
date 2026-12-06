@@ -1,0 +1,11 @@
+{
+  "algo": "ppo",
+  "kinematics": "omni",
+  "steps": 600000,
+  "seed": 1,
+  "n_envs": 8,
+  "sb3": "PPO",
+  "started": "2026-12-06 18:50:42",
+  "wall_time_s": 124.2,
+  "fps": 4830.9
+}

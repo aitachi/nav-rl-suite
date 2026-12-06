@@ -1,0 +1,24 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install -r requirements.txt onnx
+      - name: Env unit tests
+        run: python -m pytest tests/ -q
+      - name: Smoke train (PPO 2k steps)
+        run: |
+          python -m nav_rl.train --algo ppo --kinematics diff \
+            --steps 2048 --n-envs 1 --seed 0 --out /tmp/smoke
+      - name: Evaluate + export
+        run: |
+          python -m nav_rl.evaluate --run /tmp/smoke --episodes 5
+          python -m nav_rl.export_policy --run /tmp/smoke --out /tmp/exports

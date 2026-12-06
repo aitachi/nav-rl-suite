@@ -1,0 +1,11 @@
+{
+  "algo": "sac",
+  "kinematics": "omni",
+  "steps": 200000,
+  "seed": 1,
+  "n_envs": 1,
+  "sb3": "SAC",
+  "started": "2026-12-07 02:38:24",
+  "wall_time_s": 931.2,
+  "fps": 214.8
+}

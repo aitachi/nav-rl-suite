@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rl_nav_bridge</name>
+  <version>1.0.0</version>
+  <description>ROS 2 bridge that runs a trained nav-rl-suite policy (TorchScript) as an RL local planner: /scan + /goal_pose + /odom in, /cmd_vel out. Drop-in companion for Nav2.</description>
+  <maintainer email="aitachi@example.com">aitachi</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+
+  <exec_depend>python3-torch</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
