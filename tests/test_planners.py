@@ -79,5 +79,32 @@ def test_waypoints_in_map_frame():
     assert wps[-1] == pytest.approx((6.25, 2.25))
 
 
+def test_no_corner_cutting_through_diagonal_squeeze():
+    """Two obstacles touching diagonally must not be squeezed through."""
+    grid = np.zeros((7, 7), dtype=np.int8)
+    grid[2, 2] = 100
+    grid[3, 3] = 100
+    path = plan(grid, (3, 1), (3, 5), 'astar', line_of_sight_pass=True)
+    assert path is not None
+    for (r0, c0), (r1, c1) in zip(path, path[1:]):
+        if abs(r0 - r1) == 1 and abs(c0 - c1) == 1:
+            flank_a = grid[r0, c1] <= 25
+            flank_b = grid[r1, c0] <= 25
+            assert flank_a or flank_b, \
+                f'diagonal squeeze at {(r0, c0)}->{(r1, c1)}'
+
+
+def test_shortcut_cannot_cross_diagonal_corner():
+    grid = np.zeros((9, 9), dtype=np.int8)
+    grid[4, 4] = 100
+    grid[5, 5] = 100
+    from nav_rl.planners.grid_planner import _los_free, _occupied
+    blocked = _occupied(grid)
+    # Straight through the diagonal pair (3,3)->(6,6) must be rejected.
+    assert not _los_free(grid, blocked, (3, 3), (6, 6))
+    # A clear line away from obstacles stays passable.
+    assert _los_free(grid, blocked, (0, 0), (3, 0))
+
+
 if __name__ == '__main__':
     raise SystemExit(pytest.main([__file__]))

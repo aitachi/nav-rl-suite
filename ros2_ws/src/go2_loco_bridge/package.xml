@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>go2_loco_bridge</name>
+  <version>1.0.0</version>
+  <description>Go2 low-level locomotion bridge: TorchScript policy at 50 Hz producing joint targets on /go2/joint_cmd, with watchdog / fall / blend safety rails. Companion deployment node for nav-rl-suite quadruped skills.</description>
+  <maintainer email="aitachi@example.com">aitachi</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>std_msgs</depend>
+  <exec_depend>python3-torch</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

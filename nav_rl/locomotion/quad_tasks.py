@@ -60,7 +60,7 @@ class QuadVelEnv(QuadBaseEnv):
                   + 0.5 * np.exp(-2.0 * ang_err ** 2))
         reward += 0.3 if pos[2] > 0.2 else -0.5
         reward -= 0.01 * np.sum(action ** 2)
-        reward -= 0.002 * np.sum(np.abs(action - self._prev_action))
+        reward -= 0.002 * np.sum(np.abs(self._last_action_delta))
         roll_abs, pitch_abs = self._orientation_errors()
         terminated = pos[2] < 0.16 or roll_abs > 1.0 or pitch_abs > 1.0
         if terminated:

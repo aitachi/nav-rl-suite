@@ -73,14 +73,23 @@
 
 `nav_rl/planners`:A*(octile 启发)/ Dijkstra / Greedy / Theta*-视线捷径,占据栅格语义与 ROS 一致(单元测试:A* 与 Dijkstra 代价严格相等、Theta* 不长于 A*、越界/撞墙返回 None)。
 
-**分层导航对照实验**(`nav_rl/planners/hierarchical_eval.py`,wen01,50 世界 × 固定种子):
+**分层导航对照实验**(`nav_rl/planners/hierarchical_eval.py`,wen01,50 世界 × 固定种子;**v2 修正口径**:最终成功以最终目标距离判定,到达中间航点不计数——v1 的 94%/4% 系统计错误已撤回):
 
 | 方案 | 成功率 | 碰撞率 | 超时率 | 路径效率 |
 |------|--------|--------|--------|----------|
-| 纯 RL(goal-conditioned) | 92% | 6% | 2% | 0.983 |
-| **A* 全局航点 + RL 局部** | **94%** | **4%** | 2% | 0.983 |
+| 纯 RL(goal-conditioned) | 92% | 6% | 2% | 0.984 |
+| A* 全局航点 + RL 局部 | 92% | 6% | 2% | 0.983 |
 
-读数:经典全局规划与学习型局部的**融合**比纯学习端到端再夺 2pp 成功率、碰撞率降 1/3——两条路线互补而非互斥。
+读数:在 92% 的强基线上,当前世界里 **A* 分层不带来增益**(两者持平)——诚实结论;分层架构的价值预期在更长程/更复杂拓扑(多房、窄廊、动态障碍)中体现,该假设留作后续实验。
+
+## 运控调试与部署闭环(训练→实机的完整链路)
+
+详见 **`docs/locomotion_debug_guide.md`**(八步:训练→评测→诊断→单步调试→导出→桥接联调→Sim2Sim→Go2 上机清单)。关键组件:
+
+- **诊断器** `python -m nav_rl.locomotion.diagnose --run <run>`:直立率/高度/平滑度/关节限位命中/终止原因——上机前必查的五项(实测 ppo_quad_vel:直立 100%、零限位、零 fall)。
+- **交互调试器** `python -m scripts.debug_quad_policy --run <run>`:MuJoCo 中注入指令(`cmd 0.4 0 0`)、逐步遥测(z/cmd vs act/|a|/da/limit_hits/FELL)。
+- **导出** `export_policy` 已支持 quad 任务(元数据含 `q_ref = home + 0.25*action @50Hz` 与关节序)。
+- **Go2 部署桥** `ros2_ws/src/go2_loco_bridge`:/joint_states + /imu/data + /go2/cmd → 50Hz 策略 → /go2/joint_cmd(供 unitree_sdk2 转发);内置看门狗/跌倒护栏/上电混合,**上机清单见手册第八节**。
 
 ## 模块四:SLAM 巡检(离线管线 + ROS 部署)
 
@@ -139,6 +148,9 @@ runs/ exports/ results/         # 真实实验产物
 - **MuJoCo 质量随机化要用副本基线**:`model.body_mass[:] = None` 会被 numpy 广播成 NaN(本仓用构造期快照修复)。
 - **SubprocVecEnv 传 thunk 不传实体 env**(MjModel 不可 pickle)。
 - **A* 堆元组要保留 g 值槽位**:(f, tie, g, r, c) 五元组,否则弹出的 tie 计数会冒充 g。
+- **A* 禁止切角**:对角步要求两正交邻格皆自由,否则斜穿障碍夹缝(v2 修复)。
+- **奖励正则先算增量再更新 prev**:顺序颠倒会让平滑惩罚恒零(v2 修复)。
+- **评测口径以最终目标为准**:多段任务里"到达中间航点"绝不能计为成功(v2 修复,撤回 v1 分层数据)。
 
 ## License
 

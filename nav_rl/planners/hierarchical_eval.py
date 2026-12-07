@@ -1,20 +1,22 @@
 """Hierarchical navigation experiment: A* global + RL local vs pure RL.
 
-For each seeded episode the same NavEnv world is rasterised to a grid; the
-hierarchical agent chains A* waypoints and feeds each waypoint to the trained
-RL policy as its goal observation, while the pure-RL agent receives only the
-final goal. Reports success / collision / timeout / path efficiency.
+Corrected success accounting (supersedes the withdrawn v1 numbers):
+  * driving towards a waypoint temporarily swaps env.goal; reaching that
+    waypoint does NOT count as success -- stepping continues;
+  * final success == distance to the FINAL goal below goal_radius at the
+    end of the episode (also reported as final_goal_dist for auditing);
+  * collision == the env terminated away from its (current) goal.
 
 Usage (on a host holding trained runs):
   python -m nav_rl.planners.hierarchical_eval \
-      --run runs/sac_diff --episodes 50 --out results/hierarchical.json
+      --run runs/ppo_diff --episodes 50 --out results/hierarchical.json
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 import numpy as np
 from stable_baselines3 import PPO, SAC, TD3
@@ -28,6 +30,7 @@ from nav_rl.planners.grid_planner import (
 
 ALGO_CLS = {'ppo': PPO, 'sac': SAC, 'td3': TD3}
 EVAL_SEED_BASE = 30_000
+WAYPOINT_REACHED_M = 0.6
 
 
 def world_to_cell(world, xy: Tuple[float, float],
@@ -35,39 +38,70 @@ def world_to_cell(world, xy: Tuple[float, float],
     return int(xy[1] / resolution), int(xy[0] / resolution)
 
 
+def plan_waypoints(env: NavEnv) -> List[Tuple[float, float]]:
+    grid = grid_from_world(env.world, resolution=0.1)
+    start_cell = world_to_cell(env.world, tuple(env.pos), 0.1)
+    goal_cell = world_to_cell(env.world, tuple(env.goal), 0.1)
+    path = plan(grid, start_cell, goal_cell, algo='astar',
+                line_of_sight_pass=True)
+    if not path:
+        return []
+    wps = waypoints_from_path(path, (0.0, 0.0), 0.1, spacing_cells=25)
+    wps[-1] = (float(env.goal[0]), float(env.goal[1]))  # exact final goal
+    return wps
+
+
 def run_episode(env: NavEnv, model, seed: int,
                 hierarchical: bool) -> dict:
-    obs, info = env.reset(seed=seed)
-    start_xy = tuple(env.pos)
-    goal_xy = tuple(env.goal)
-    waypoints: List[Tuple[float, float]] = []
-    if hierarchical:
-        grid = grid_from_world(env.world, resolution=0.1)
-        start_cell = world_to_cell(env.world, start_xy, 0.1)
-        goal_cell = world_to_cell(env.world, goal_xy, 0.1)
-        path = plan(grid, start_cell, goal_cell, algo='astar',
-                    line_of_sight_pass=True)
-        waypoints = waypoints_from_path(path, (0.0, 0.0), 0.1,
-                                        spacing_cells=25) if path else []
+    obs, _ = env.reset(seed=seed)
+    final_goal = np.array(env.goal, dtype=float)
+    waypoints = plan_waypoints(env) if hierarchical else []
 
     wp_idx = 0
-    done = False
-    while not done:
-        if hierarchical and waypoints:
-            current_wp = waypoints[wp_idx]
-            if np.hypot(env.pos[0] - current_wp[0],
-                        env.pos[1] - current_wp[1]) < 0.6 \
-                    and wp_idx < len(waypoints) - 1:
+    steps = 0
+    collided = False
+    while True:
+        if waypoints:
+            wp = waypoints[wp_idx]
+            if np.hypot(env.pos[0] - wp[0], env.pos[1] - wp[1]) \
+                    < WAYPOINT_REACHED_M and wp_idx < len(waypoints) - 1:
                 wp_idx += 1
-            env.goal = np.array(waypoints[wp_idx])
-        obs = env._observe(env.np_random)
+            env.goal = np.array(waypoints[wp_idx], dtype=float)
+            obs = env._observe(env.np_random)
+
         action, _ = model.predict(obs, deterministic=True)
         obs, reward, term, trunc, info = env.step(action)
-        done = term or trunc
-    env.goal = np.array(goal_xy)
-    info = env._info(info['success'])
-    info['planner'] = 'astar+rl' if hierarchical else 'pure-rl'
-    return info
+        steps += 1
+        if term:
+            dist_to_goal = float(np.hypot(env.goal[0] - env.pos[0],
+                                          env.goal[1] - env.pos[1]))
+            if dist_to_goal > env.goal_radius + 1e-9:
+                collided = True
+                break
+            if not waypoints or wp_idx >= len(waypoints) - 1:
+                break
+            # reached an intermediate waypoint: keep the episode running
+            wp_idx += 1
+            env.goal = np.array(waypoints[wp_idx], dtype=float)
+            obs = env._observe(env.np_random)
+            continue
+        if trunc:
+            break
+        if steps > env.max_steps * 4:  # hard guard for waypoint chaining
+            break
+
+    env.goal = final_goal
+    final_dist = float(np.hypot(final_goal[0] - env.pos[0],
+                                final_goal[1] - env.pos[1]))
+    success = final_dist < env.goal_radius and not collided
+    return {
+        'success': success,
+        'collided': collided,
+        'steps': steps,
+        'final_goal_dist': final_dist,
+        'path_efficiency': info.get('path_efficiency', 0.0),
+        'planner': 'astar+rl' if hierarchical else 'pure-rl',
+    }
 
 
 def main() -> None:
@@ -94,7 +128,7 @@ def main() -> None:
             if info['success']:
                 successes += 1
                 eff.append(info['path_efficiency'])
-            elif info['steps'] < env.max_steps:
+            elif info['collided']:
                 collisions += 1
             else:
                 timeouts += 1
@@ -114,6 +148,7 @@ def main() -> None:
                'kinematics': config['kinematics'],
                'episodes': args.episodes,
                'eval_seed_base': EVAL_SEED_BASE,
+               'accounting': 'final-goal only (v2, supersedes v1)',
                'results': rows}
     os.makedirs(os.path.dirname(args.out) or '.', exist_ok=True)
     with open(args.out, 'w') as fh:

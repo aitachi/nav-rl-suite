@@ -38,12 +38,12 @@
 导航·差速 & PPO / SAC / TD3 & 85 / \textbf{88} / 85\% & 8 / \textbf{3} / \textbf{3}\% & 0.96--1.00 & 122--858 s\\
 导航·全向(四足) & PPO / SAC / TD3 & 84 / 84 / 84\% & 10--12\% & 0.92--0.97 & 124--931 s\\
 \midrule
-分层对照 & 纯 RL & 92\% & 6\% & 0.983 & ---\\
-(50 世界) & \textbf{A* 全局 + RL 局部} & \textbf{94\%} & \textbf{4\%} & 0.983 & ---\\
+分层对照 & 纯 RL & 92\% & 6\% & 0.984 & ---\\
+(50 世界) & A* 全局 + RL 局部 & 92\% & 6\% & 0.983 & ---\\
 \bottomrule
 \end{tabular}
 \end{table}
-\textbf{运控技能}(PPO 800k,CPU 从零):直立率 100\%、站高 0.248 m、线速度跟踪误差 0.484 m/s、腾空 0 cm、翻滚 3.3°。诚实结论:CPU 预算收敛到``稳定站立 + 弱跟踪'';步态级技能需 Isaac 级 10\textsuperscript{9} 步预算——本仓贡献在任务/奖励/协议定义(奖励有向性有单元测试背书)与给 GPU 训练的即插即用接口。
+\textbf{运控技能}(PPO 800k,CPU 从零):直立率 100\%、站高 0.248 m、线速度跟踪误差 0.484 m/s、腾空 0 cm、翻滚 3.3°。诚实结论:CPU 预算收敛到``稳定站立 + 弱跟踪'';步态级技能需 Isaac 级 10\textsuperscript{9} 步预算——本仓贡献在任务/奖励/协议定义(奖励有向性有单元测试背书)与给 GPU 训练的即插即用接口。\textbf{调试与部署闭环}:训练$\to$评测$\to$诊断(直立/平滑/限位/终止五项)$\to$MuJoCo 交互调试器$\to$TorchScript 导出$\to$\texttt{go2\_loco\_bridge}(50Hz 关节目标 + 看门狗/跌倒/混合护栏)$\to$Go2 上机清单,见 \texttt{docs/locomotion\_debug\_guide.md}。\textbf{v2 勘误}:分层实验 v1 的 94\%/4\% 系``到达中间航点误计成功'',已修正口径重跑(92\%=持平)并撤回;A* 切角与平滑惩罚恒零同步修复。
 
 \section*{三、SLAM 巡检离线 demo(实测样例)}
 12m$\times$12m 合成占据图 $\to$ 2 frontier 簇 $\to$ 2 分区 $\to$ 3 视点 $\to$ 8 条去重检测 $\to$ \texttt{mission\_report.md} 落盘;一条命令:\texttt{python -m nav\_rl.inspection.demo}。ROS~2 全栈部署(SLAM Toolbox/Nav2/任务状态机)见配套 quadruped\_inspection\_ws 工作区。

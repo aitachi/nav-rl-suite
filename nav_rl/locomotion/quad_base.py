@@ -193,6 +193,9 @@ class QuadBaseEnv(gym.Env):
 
     def step(self, action: np.ndarray):
         action = np.clip(np.asarray(action, dtype=np.float32), -1.0, 1.0)
+        # Rate penalty must compare against the PREVIOUS action: capture the
+        # delta before overwriting _prev_action (it used to be always zero).
+        self._last_action_delta = action - self._prev_action
         self._prev_action = action.copy()
         self._apply_action(action)
         self._steps += 1

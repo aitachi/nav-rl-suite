@@ -79,6 +79,20 @@ def test_roll_accumulates_rotation():
     assert abs(info['roll_deg']) >= 0.0
 
 
+def test_action_rate_penalty_is_nonzero_when_actions_change():
+    env = QuadVelEnv(domain_rand=False)
+    env.reset(seed=9)
+    env.step(np.zeros(12, dtype=np.float32))
+    env.step(np.full(12, 0.05, dtype=np.float32))
+    small = float(np.sum(np.abs(env._last_action_delta)))
+    env.reset(seed=9)
+    env.step(np.zeros(12, dtype=np.float32))
+    env.step(np.full(12, 0.9, dtype=np.float32))
+    large = float(np.sum(np.abs(env._last_action_delta)))
+    # Regression guard: the delta used to be exactly zero on every step.
+    assert 0.0 < small < large
+
+
 def test_domain_randomization_changes_dynamics():
     a = QuadVelEnv(domain_rand=True)
     b = QuadVelEnv(domain_rand=True)

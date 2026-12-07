@@ -78,6 +78,12 @@ def plan(grid: np.ndarray, start: Tuple[int, int],
             nr, nc = r + dr, c + dc
             if not (0 <= nr < h and 0 <= nc < w) or blocked[nr, nc]:
                 continue
+            if dr and dc:
+                # No corner cutting: a diagonal step is only legal when both
+                # orthogonal cells are free (otherwise the path squeezes
+                # between two diagonally-touching obstacles).
+                if blocked[r + dr, c] or blocked[r, c + dc]:
+                    continue
             step = 1.41421356 if dr and dc else 1.0
             new_cost = cost + step
             if new_cost < g_cost[nr, nc]:
@@ -92,15 +98,21 @@ def plan(grid: np.ndarray, start: Tuple[int, int],
 
 def _los_free(grid: np.ndarray, blocked: np.ndarray,
               a: Tuple[int, int], b: Tuple[int, int]) -> bool:
-    """Supercover line check between two cells."""
+    """Supercover line check between two cells (samples both flank cells of
+    diagonal crossings, so shortcuts cannot squeeze obstacle corners)."""
     (r0, c0), (r1, c1) = a, b
     steps = int(max(abs(r1 - r0), abs(c1 - c0))) * 2 + 1
+    pr = pc = None
     for i in range(steps + 1):
         t = i / steps
         r = int(round(r0 + t * (r1 - r0)))
         c = int(round(c0 + t * (c1 - c0)))
         if blocked[r, c]:
             return False
+        if pr is not None and abs(r - pr) == 1 and abs(c - pc) == 1:
+            if blocked[r, pc] or blocked[pr, c]:
+                return False
+        pr, pc = r, c
     return True
 
 
