@@ -1,0 +1,12 @@
+{
+  "algo": "ppo",
+  "task": "vel",
+  "kinematics": "",
+  "steps": 50000000,
+  "seed": 1,
+  "n_envs": 2048,
+  "backend": "mjx-gpu",
+  "started": "2026-12-07 13:57:10",
+  "wall_time_s": 902.6,
+  "fps": 55396.0
+}

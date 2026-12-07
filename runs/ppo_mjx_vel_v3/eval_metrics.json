@@ -1,0 +1,11 @@
+{
+  "run": "ppo_mjx_vel_v3",
+  "algo": "ppo",
+  "task": "vel",
+  "episodes": 20,
+  "eval_seed_base": 20000,
+  "lin_err_mean": 0.4655,
+  "ang_err_mean": 0.5376,
+  "height_mean": 0.222,
+  "upright_rate": 0.85
+}
