@@ -9,3 +9,4 @@ build/
 install/
 log/
 .pytest_cache/
+docs/intro.out
