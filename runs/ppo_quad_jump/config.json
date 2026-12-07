@@ -1,0 +1,12 @@
+{
+  "algo": "ppo",
+  "task": "jump",
+  "kinematics": "diff",
+  "steps": 250000,
+  "seed": 1,
+  "n_envs": 8,
+  "sb3": "PPO",
+  "started": "2026-12-07 10:42:37",
+  "wall_time_s": 58.4,
+  "fps": 4280.8
+}

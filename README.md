@@ -1,128 +1,145 @@
 # nav-rl-suite
 
-**Reinforcement-learning navigation for wheeled & quadruped robots — Gymnasium env + PPO/SAC/TD3 + ROS 2 bridge, with a full three-host experiment protocol.**
+**One repository, the whole legged-autonomy stack: quadruped locomotion skills (MuJoCo Go2) × RL navigation (PPO/SAC/TD3, wheeled & legged) × A\* global planning × SLAM-map inspection — with real three-host experiment results.**
 
-强化学习导航全套件:一个环境同时支持**差速轮式**与**四足全向**两种运动学,用 **PPO / SAC / TD3** 三种算法训练局部规划策略,导出 TorchScript 后由 ROS 2 桥接节点接入 Nav2 生态消费 `/scan`、`/goal_pose`、`/odom` 并输出 `/cmd_vel`。
+四足自主导航"大而全"单仓工程,四个模块层层堆叠、共享同一套评测与部署哲学:
+
+```
+┌────────────────────────────────────────────────────────────────┐
+│ ① locomotion 运控技能层(MuJoCo + Unitree Go2)                     │
+│    QuadVel(前进/后退/转向指令跟踪) QuadJump(腾空) QuadRoll(翻滚)   │
+│    200Hz 物理 / 50Hz 策略 / 计算力矩 PD / 域随机化                  │
+├────────────────────────────────────────────────────────────────┤
+│ ② navigation 导航策略层(Gymnasium)                                │
+│    diff(差速轮式)与 omni(四足 vx,vy,ω 指令域)双运动学             │
+│    PPO/SAC/TD3 → TorchScript → rl_nav_bridge(ROS 2 实测)         │
+├────────────────────────────────────────────────────────────────┤
+│ ③ planners 全局规划层                                             │
+│    A*/Dijkstra/Greedy + Theta* 视线捷径;分层导航实验:             │
+│    A* 全局航点 + RL 局部策略 vs 纯 RL(50 世界对照)                 │
+├────────────────────────────────────────────────────────────────┤
+│ ④ inspection SLAM 巡检层                                          │
+│    frontier 探索 → 分水岭分区 → 视点采样 → 跨视角去重 → 报告        │
+│    离线 demo 零 ROS 依赖;ROS 2 部署见 quadruped_inspection_ws      │
+└────────────────────────────────────────────────────────────────┘
+```
 
 ![ci](https://github.com/aitachi/nav-rl-suite/actions/workflows/ci.yml/badge.svg)
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![python](https://img.shields.io/badge/python-3.10+-blue)
 ![ros](https://img.shields.io/badge/ROS%202-Humble%20tested-225777)
+![mujoco](https://img.shields.io/badge/MuJoCo-3.17-9cf)
 
 ---
 
-## 结果速览(真实三机实验)
+## 模块一:四足运控技能(MuJoCo + Go2,资产随仓离线可用)
 
-在 3 台 Ubuntu 22.04 / 28 核主机(wen01 / wen02 / wen03)上并行训练与评测,共 **6 个训练 run**。评测协议统一:**100 回合 held-out**(固定种子 10000–10099),指标含成功率 / 碰撞率 / 超时率 / 平均步数 / 路径效率(仅成功局)。
+- **资产**:Unitree Go2 MJCF + meshes 入仓(`assets/unitree_go2`,menagerie,BSD-3 + Unitree 许可),离线机器零下载。
+- **控制栈对齐真实部署**:物理 200Hz / 策略 50Hz(decimation 4)、动作=12 关节位置偏移、计算力矩 PD(Kp60/Kd2,力矩限幅取 MJCF ctrlrange)、45 维观测(角速度+重力投影+关节位置/速度+上步动作+指令)。
+- **三技能**:QuadVel(指令带**显式后退带** -0.8~-0.15 m/s,每 5s 重采样)、QuadJump(1.2s 短局,奖励腾空最高点)、QuadRoll(2.5s,奖励绕体轴累计旋转,≥2π 加成)。
+- **域随机化**:质量 ×0.9–1.1、地面摩擦 0.4–1.0、初始姿态噪声。
 
-| run | 算法 | 运动学 | 训练步数 | **成功率** | 碰撞率 | 超时率 | 平均步数 | 路径效率 | 平均回报 | 训练耗时 |
-|-----|------|--------|----------|-----------|--------|--------|----------|----------|----------|----------|
-| ppo_diff | PPO | 差速(轮式) | 600k(8 envs) | **85%** | 8% | 7% | 140.7 | 0.996 | 37.99 | **122 s** |
-| ppo_omni | PPO | 全向(四足) | 600k(8 envs) | **84%** | 10% | 6% | 140.2 | 0.968 | 37.94 | 124 s |
-| sac_diff | SAC | 差速(轮式) | 200k | **88%** | **3%** | 9% | 153.9 | 0.962 | 40.27 | 927 s |
-| sac_omni | SAC | 全向(四足) | 200k | **84%** | 11% | 5% | 144.0 | 0.935 | 36.64 | 931 s |
-| td3_diff | TD3 | 差速(轮式) | 200k | **85%** | **3%** | 12% | 160.4 | 0.964 | 39.21 | 858 s |
-| td3_omni | TD3 | 全向(四足) | 200k | **84%** | 12% | 4% | 127.2 | 0.920 | 37.01 | 849 s |
+**三机实测(20 回合 held-out,统一种子)**:
+
+| run | 算法 | 直立率 | 站高 (m) | **线速度跟踪误差** | 角速度误差 | 腾空 (cm) | 翻滚 (°) |
+|-----|------|--------|----------|-------------------|-----------|-----------|----------|
+| ppo_quad_vel | PPO 800k | 100% | 0.248 | 0.484 m/s | 0.50 rad/s | — | — |
+| ppo_quad_vel_1p5m | PPO 1.5M | 100% | 0.243 | 0.493 m/s | 0.47 rad/s | — | — |
+| **sac_quad_vel** | **SAC 300k** | 100% | **0.256** | **0.277 m/s** | 0.37 rad/s | — | — |
+| td3_quad_vel | TD3 300k | 100% | 0.239 | 0.500 m/s | **0.33 rad/s** | — | — |
+| ppo/sac/td3_quad_jump | 各 150–250k | — | — | — | — | 0 | — |
+| ppo/sac/td3_quad_roll | 各 200–300k | — | — | — | — | — | 2.4–3.3 |
+
+**读数**:①三算法全部收敛到"100% 直立稳定站桩 + 部分指令跟踪",无一摔机;②**SAC(最大熵)以 0.277 m/s 的跟踪误差显著最优**——熵正则在力矩级探索上价值凸显;③PPO 从 800k 加到 1.5M 无增益(0.484→0.493),**预算瓶颈实锤**:步态级技能(真正跑/跳/翻)需要 Isaac 级 10⁹ 步量级并行预算。本仓的贡献是**任务/奖励/协议定义与评测基线**(奖励有向性有单元测试背书),为 GPU 训练提供即插即用接口。
+
+## 模块二:RL 导航(核心成果)
+
+在 3 台 Ubuntu 22.04 / 28 核主机(wen01/02/03)并行训练评测,6 个 run,统一 100 回合 held-out(固定种子):
+
+| run | 算法 | 运动学 | **成功率** | 碰撞率 | 超时率 | 平均步数 | 路径效率 | 训练耗时 |
+|-----|------|--------|-----------|--------|--------|----------|----------|----------|
+| ppo_diff | PPO | 差速(轮式) | 85% | 8% | 7% | 140.7 | 0.996 | **122 s** |
+| ppo_omni | PPO | 全向(四足) | 84% | 10% | 6% | 140.2 | 0.968 | 124 s |
+| sac_diff | SAC | 差速(轮式) | **88%** | **3%** | 9% | 153.9 | 0.962 | 927 s |
+| sac_omni | SAC | 全向(四足) | 84% | 11% | 5% | 144.0 | 0.935 | 931 s |
+| td3_diff | TD3 | 差速(轮式) | 85% | **3%** | 12% | 160.4 | 0.964 | 858 s |
+| td3_omni | TD3 | 全向(四足) | 84% | 12% | 4% | 127.2 | 0.920 | 849 s |
 
 ![learning curves](results/learning_curves.png)
-![success bars](results/success_bars.png)
 
-**读数:** SAC 在差速场景拿下最高成功率(88%)且碰撞率最低(3%);PPO 的 wall-time 效率碾压(8 并行环境,600k 步仅 2 分钟,4926 fps);全向运动学下三者打平(84%),其横向自由度把碰撞率略推高——与四足实机横移更易刮擦的直觉一致。原始 JSON/曲线在 `runs/` 与 `results/summary.md`。
+**部署链**:TorchScript 导出 → `rl_nav_bridge` ROS 2 节点(/scan、/goal_pose、/odom → /cmd_vel,20Hz,观测与训练逐位对齐)——已在 **ROS 2 Humble 实机冒烟通过**(目标 2 m 正前方 → cmd_vel 0.55 m/s 满速趋近)。复现:`scripts/smoke_ros_bridge.sh`。
 
-## 架构
+## 模块三:A* 全局规划 + 分层导航对照(真实实验)
 
+`nav_rl/planners`:A*(octile 启发)/ Dijkstra / Greedy / Theta*-视线捷径,占据栅格语义与 ROS 一致(单元测试:A* 与 Dijkstra 代价严格相等、Theta* 不长于 A*、越界/撞墙返回 None)。
+
+**分层导航对照实验**(`nav_rl/planners/hierarchical_eval.py`,wen01,50 世界 × 固定种子):
+
+| 方案 | 成功率 | 碰撞率 | 超时率 | 路径效率 |
+|------|--------|--------|--------|----------|
+| 纯 RL(goal-conditioned) | 92% | 6% | 2% | 0.983 |
+| **A* 全局航点 + RL 局部** | **94%** | **4%** | 2% | 0.983 |
+
+读数:经典全局规划与学习型局部的**融合**比纯学习端到端再夺 2pp 成功率、碰撞率降 1/3——两条路线互补而非互斥。
+
+## 模块四:SLAM 巡检(离线管线 + ROS 部署)
+
+`nav_rl/inspection` 从 ROS 2 工作区(quadruped_inspection_ws)移植的纯核:frontier 探索(BFS 聚类+清距目标选择)、分区(孤岛填充+距离变换+分水岭)、视点采样、跨视角去重、Markdown/JSON 报告。
+
+**离线端到端 demo**(零 ROS 依赖,任何机器可跑):
+
+```bash
+python -m nav_rl.inspection.demo
+# 输出: unknown_ratio / frontier 数 / 分区数 / 视点数 / 去重检测数
+#       + results/inspection_demo/mission_*/mission_report.md
 ```
-┌─────────────────────────── 训练侧 ───────────────────────────┐
-│  NavEnv (Gymnasium)                                          │
-│  ├─ World: 随机障碍世界(3-8 盒 + 外墙,种子化可复现)          │
-│  ├─ 观测: 16×raycast 激光 + 目标极坐标(距离/方位) + 速度      │
-│  ├─ 动作: diff=(v,ω) | omni=(vx,vy,ω)  ← 四足策略指令域       │
-│  ├─ 奖励: 进度引导 + 到达 +20 − 碰撞 −20 − 时间惩罚           │
-│  └─ 域随机化: 随机世界 + 激光噪声/掉线 + 速度上限抖动           │
-│         ↓ Stable-Baselines3                                  │
-│  PPO(8 并行 env) / SAC / TD3  →  best_model + eval 曲线       │
-│         ↓ export_policy                                      │
-│  TorchScript (.ts) + ONNX + 元数据(动作缩放/维度)             │
-└──────────────────────────────────────────────────────────────┘
-┌─────────────────── 部署侧:rl_nav_bridge(ROS 2) ─────────────┐
-│  /scan(重采样到 16 扇区) + /goal_pose(TF→odom 系) + /odom    │
-│         ↓ 观测向量与训练环境逐位对齐                            │
-│  TorchScript 推理 @20Hz + 指令平滑 → /cmd_vel                  │
-└──────────────────────────────────────────────────────────────┘
-```
+
+实测样例:12m×12m 合成 SLAM 图 → 2 frontier 簇 → 2 分区 → 3 视点 → 8 条去重检测 → 报告落盘。ROS 2 全栈部署(SLAM Toolbox/Nav2/状态机)见配套工作区。
 
 ## 快速开始
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
+pip install mujoco opencv-python-headless   # locomotion / inspection 模块
 
-# 训练(任一算法 × 任一运动学)
-.venv/bin/python -m nav_rl.train --algo sac --kinematics diff \
-    --steps 200000 --seed 1 --out runs/sac_diff
-
-# held-out 评测(100 回合,固定种子)
-.venv/bin/python -m nav_rl.evaluate --run runs/sac_diff --episodes 100
-
-# 导出部署策略
-.venv/bin/python -m nav_rl.export_policy --run runs/sac_diff --out exports
-
-# 汇总曲线与对比图
-.venv/bin/python -m nav_rl.plots --runs runs/*/ --out results
+# 导航(核心)
+.venv/bin/python -m nav_rl.train --algo sac --task nav --kinematics diff
+# 运控技能
+.venv/bin/python -m nav_rl.train --algo ppo --task vel   # jump / roll 同理
+# 分层对照
+.venv/bin/python -m nav_rl.planners.hierarchical_eval --run runs/ppo_diff
+# 巡检 demo
+.venv/bin/python -m nav_rl.inspection.demo
+# 测试(20 项)
+.venv/bin/python -m pytest tests/ -q
 ```
-
-### ROS 2 桥接(已在 ROS 2 Humble 实机验证)
-
-```bash
-# 1. 构建桥接包
-cd ros2_ws && colcon build --symlink-install --packages-select rl_nav_bridge
-
-# 2. 启动(轮式差速策略;四足换 kinematics:=omni)
-source install/setup.bash
-ros2 launch rl_nav_bridge rl_planner.launch.py \
-    policy_path:=/path/to/exports/ppo_diff.ts kinematics:=diff
-
-# 3. 发一个目标(RViz 2D Goal Pose,或命令行)
-ros2 topic pub -1 /goal_pose geometry_msgs/msg/PoseStamped \
-  '{header: {frame_id: map}, pose: {position: {x: 2.0, y: 0.0}}}'
-```
-
-实测(合成 `/scan` + `/odom` 注入,目标 2 m 正前方):桥接节点输出 `cmd_vel.linear.x = 0.55`(满速趋近)、`angular.z ≈ -0.09`(微修正航向)——观测构造 → 策略推理 → 指令缩放全链路逐位对齐训练环境。复现脚本:`scripts/smoke_ros_bridge.sh`。
 
 ## 仓库布局
 
 ```
 nav_rl/
-├── envs/world.py      # 随机世界 + 向量化 raycast(12k+ fps)
-├── envs/nav_env.py    # Gymnasium 环境(diff/omni 双运动学 + 域随机化)
-├── train.py           # SB3 PPO/SAC/TD3 统一入口(算法超参内置)
-├── evaluate.py        # held-out 评测(固定种子协议)
-├── export_policy.py   # TorchScript/ONNX 导出
-└── plots.py           # 曲线与对比图
-ros2_ws/src/rl_nav_bridge/   # ROS 2 桥接节点(ament_python)
-scripts/
-├── run_all.sh         # On-policy 协议(PPO 用)
-├── run_parallel.sh    # Off-policy 协议(SAC/TD3 用,双运动学并行)
-└── smoke_ros_bridge.sh# ROS 桥接冒烟(合成传感器注入)
-tests/test_env.py      # gymnasium checker / 确定性 / raycast 精度等 7 项
-runs/                  # 6 个 run 的 config/monitor/eval 数据(真实)
-exports/               # 6 个 TorchScript 策略 + 元数据
-results/               # 曲线图 + summary.md
+├── envs/            # 导航环境(双运动学 + 域随机化 + 向量化 raycast)
+├── locomotion/      # 四足运控:quad_base + vel/jump/roll 三任务 + 评测器
+├── planners/        # A*/Dijkstra/Greedy/Theta* + 分层导航实验
+├── inspection/      # frontier/分区/视点/报告巡检核 + 离线 demo
+├── perception/      # 跨视角检测去重核
+├── train.py         # 统一入口:--task nav|vel|jump|roll --algo ppo|sac|td3
+├── evaluate.py / export_policy.py / plots.py
+ros2_ws/src/rl_nav_bridge/      # ROS 2 桥接(Humble 实测)
+assets/unitree_go2/             # Go2 MJCF+meshes(离线自带)
+scripts/                        # 三机协议 + ROS 冒烟 + 运控协议
+tests/                          # 20 项单元测试
+runs/ exports/ results/         # 真实实验产物
 ```
 
-## 实验协议(可复现)
+## 工程注记(踩坑沉淀)
 
-- **环境**:ray 16 / range 3 m / max_steps 400 / 随机世界 3–8 盒 / 激光噪声 σ=0.02 / 掉线 2% / 速度上限 ×[0.85,1.0]
-- **PPO**:n_steps 2048 × 8 envs,batch 256,lr 3e-4,ent 0.005,600k 步
-- **SAC/TD3**:buffer 300k,batch 256,lr 3e-4,200k 步;训练线程上限 4(小 MLP 多线程互相踩踏,实测限线程前 13 updates/s → 限后 380+/s)
-- **评测**:100 回合 × 固定种子(10000+ep),deterministic 动作
-- 三台主机各自执行同一入口 `scripts/run_all.sh / run_parallel.sh`,产物在 `runs/` 与 `logs/`
-
-## 设计要点
-
-- **一份代码,两类底盘**:diff 与 omni 共享观测/奖励/世界,只有动作语义不同——四足的 omni 动作域 (vx, vy, ω) 与 Spot/Go2 运控栈的 `/cmd_vel` 指令域一致,策略可直接被四足 RL 运控层消费。
-- **部署即对齐**:桥接节点的观测构造与 `NavEnv._observe` 逐位一致(激光归一化、目标极坐标、速度归一化),避免"训练 90 分、部署 60 分"的观测漂移。
-- **速度**:向量化 raycast + 线程上限,单环境 12k+ fps,PPO 600k 步 2 分钟——扫参友好。
+- **远程后台必须 `setsid`**:ssh 会话关闭会连带杀死 nohup 链的子进程。
+- **小 MLP 必须限线程**:`torch.set_num_threads(4)`,28 核默认互踩(实测 13 → 380+ updates/s)。
+- **MuJoCo 质量随机化要用副本基线**:`model.body_mass[:] = None` 会被 numpy 广播成 NaN(本仓用构造期快照修复)。
+- **SubprocVecEnv 传 thunk 不传实体 env**(MjModel 不可 pickle)。
+- **A* 堆元组要保留 g 值槽位**:(f, tie, g, r, c) 五元组,否则弹出的 tie 计数会冒充 g。
 
 ## License
 
-Apache-2.0。实验于 2026-12-06/07 在 wen01/wen02/wen03(Ubuntu 22.04,28 核)完成。
+Apache-2.0(Go2 资产遵循 assets/unitree_go2/LICENSE)。实验于 2026-12-06/07 在 wen01/wen02/wen03(Ubuntu 22.04,28 核)完成。

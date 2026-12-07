@@ -1,0 +1,11 @@
+{
+  "run": "sac_quad_vel",
+  "algo": "sac",
+  "task": "vel",
+  "episodes": 20,
+  "eval_seed_base": 20000,
+  "lin_err_mean": 0.2774,
+  "ang_err_mean": 0.3686,
+  "height_mean": 0.256,
+  "upright_rate": 1.0
+}

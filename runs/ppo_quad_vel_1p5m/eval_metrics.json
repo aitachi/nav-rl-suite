@@ -1,0 +1,11 @@
+{
+  "run": "ppo_quad_vel_1p5m",
+  "algo": "ppo",
+  "task": "vel",
+  "episodes": 20,
+  "eval_seed_base": 20000,
+  "lin_err_mean": 0.4933,
+  "ang_err_mean": 0.4724,
+  "height_mean": 0.243,
+  "upright_rate": 1.0
+}

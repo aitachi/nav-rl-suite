@@ -5,3 +5,7 @@ pandas>=2.0
 matplotlib>=3.7
 tensorboard>=2.14
 torch>=2.0
+# locomotion module (MuJoCo Go2)
+mujoco>=3.2
+# inspection module (watershed zone segmentation)
+opencv-python-headless>=4.7

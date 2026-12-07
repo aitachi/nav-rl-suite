@@ -1,0 +1,13 @@
+{
+  "unknown_ratio": 0.306,
+  "frontier_clusters": 2,
+  "zones": 2,
+  "viewpoints_total": 3,
+  "deduplicated_detections": 8,
+  "report": {
+    "mission_dir": "results/inspection_demo/mission_20261207_024839",
+    "zones": "results/inspection_demo/mission_20261207_024839/zones.json",
+    "detections": "results/inspection_demo/mission_20261207_024839/detections.json",
+    "report": "results/inspection_demo/mission_20261207_024839/mission_report.md"
+  }
+}

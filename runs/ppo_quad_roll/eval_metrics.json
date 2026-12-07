@@ -1,0 +1,10 @@
+{
+  "run": "ppo_quad_roll",
+  "algo": "ppo",
+  "task": "roll",
+  "episodes": 20,
+  "eval_seed_base": 20000,
+  "roll_mean_deg": 3.3,
+  "roll_max_deg": 5.0,
+  "roll_300deg_rate": 0.0
+}

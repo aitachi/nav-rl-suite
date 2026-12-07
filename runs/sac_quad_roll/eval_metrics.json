@@ -1,0 +1,10 @@
+{
+  "run": "sac_quad_roll",
+  "algo": "sac",
+  "task": "roll",
+  "episodes": 20,
+  "eval_seed_base": 20000,
+  "roll_mean_deg": 2.4,
+  "roll_max_deg": 3.9,
+  "roll_300deg_rate": 0.0
+}

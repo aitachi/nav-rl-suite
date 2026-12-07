@@ -1,0 +1,124 @@
+{
+  "detections": [
+    {
+      "object_id": "obj_001",
+      "label": "toolcart",
+      "confidence": 0.71,
+      "position_map": {
+        "x": 1.995,
+        "y": 3.766,
+        "z": 1.197
+      },
+      "zone_id": "zone_01",
+      "image_path": "",
+      "observations": 1,
+      "first_seen": 125.39958693835453,
+      "last_seen": 125.39958693835453
+    },
+    {
+      "object_id": "obj_002",
+      "label": "toolcart",
+      "confidence": 0.61,
+      "position_map": {
+        "x": 0.936,
+        "y": 3.477,
+        "z": 1.237
+      },
+      "zone_id": "zone_01",
+      "image_path": "",
+      "observations": 1,
+      "first_seen": 145.2107865204884,
+      "last_seen": 145.2107865204884
+    },
+    {
+      "object_id": "obj_003",
+      "label": "fire_extinguisher",
+      "confidence": 0.76,
+      "position_map": {
+        "x": 2.236,
+        "y": 1.896,
+        "z": 0.605
+      },
+      "zone_id": "zone_01",
+      "image_path": "",
+      "observations": 1,
+      "first_seen": 108.04250183482989,
+      "last_seen": 108.04250183482989
+    },
+    {
+      "object_id": "obj_004",
+      "label": "fire_extinguisher",
+      "confidence": 0.86,
+      "position_map": {
+        "x": 1.229,
+        "y": 1.842,
+        "z": 0.491
+      },
+      "zone_id": "zone_01",
+      "image_path": "",
+      "observations": 1,
+      "first_seen": 116.82452547916239,
+      "last_seen": 116.82452547916239
+    },
+    {
+      "object_id": "obj_005",
+      "label": "fire_extinguisher",
+      "confidence": 0.79,
+      "position_map": {
+        "x": 7.983,
+        "y": 4.188,
+        "z": 0.653
+      },
+      "zone_id": "unknown",
+      "image_path": "",
+      "observations": 1,
+      "first_seen": 116.61347224272225,
+      "last_seen": 116.61347224272225
+    },
+    {
+      "object_id": "obj_006",
+      "label": "toolcart",
+      "confidence": 0.82,
+      "position_map": {
+        "x": 6.686,
+        "y": 3.241,
+        "z": 1.541
+      },
+      "zone_id": "zone_02",
+      "image_path": "",
+      "observations": 1,
+      "first_seen": 146.6009868605379,
+      "last_seen": 146.6009868605379
+    },
+    {
+      "object_id": "obj_007",
+      "label": "toolcart",
+      "confidence": 0.76,
+      "position_map": {
+        "x": 8.881,
+        "y": 3.756,
+        "z": 1.596
+      },
+      "zone_id": "unknown",
+      "image_path": "",
+      "observations": 1,
+      "first_seen": 103.74097474899254,
+      "last_seen": 103.74097474899254
+    },
+    {
+      "object_id": "obj_008",
+      "label": "exit_sign",
+      "confidence": 0.69,
+      "position_map": {
+        "x": 6.561,
+        "y": 1.507,
+        "z": 0.02
+      },
+      "zone_id": "zone_02",
+      "image_path": "",
+      "observations": 1,
+      "first_seen": 150.39289126188453,
+      "last_seen": 150.39289126188453
+    }
+  ]
+}

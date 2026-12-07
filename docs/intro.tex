@@ -2,7 +2,6 @@
 \usepackage[margin=1.8cm]{geometry}
 \usepackage{xeCJK}
 \usepackage{fontspec}
-\usepackage{array}
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{listings}
@@ -15,8 +14,8 @@
 \lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,
         rulecolor=\color{gray!50},backgroundcolor=\color{gray!6}}
 \title{\textcolor{navy}{nav-rl-suite}\\[2mm]
-\large 四足/轮式机器人强化学习导航全套件\\
-\small Gymnasium 环境 $\times$ PPO/SAC/TD3 $\times$ ROS~2 桥接 $\times$ 三机实测}
+\large 四足自主导航大套件:运控技能 × RL 导航 × A* 规划 × SLAM 巡检\\
+\small MuJoCo Go2 / Gymnasium PPO·SAC·TD3 / ROS 2 桥接 / 三机实测}
 \author{aitachi}
 \date{2026 年 12 月}
 
@@ -24,51 +23,44 @@
 \maketitle
 \vspace{-6mm}
 
-\section*{一、它是什么}
-一个环境同时支持\textbf{差速轮式}与\textbf{四足全向}两种运动学的强化学习导航训练套件:
-Gymnasium 自定义环境(16 线激光 + 目标极坐标 + 速度观测,进度引导奖励,域随机化三件套),
-Stable-Baselines3 三算法统一入口,\textbf{held-out 固定种子评测协议},
-TorchScript/ONNX 策略导出,以及与 Nav2 生态对接的 \texttt{rl\_nav\_bridge} ROS~2 桥接节点
-(消费 \texttt{/scan}、\texttt{/goal\_pose}、\texttt{/odom},输出 \texttt{/cmd\_vel},
-观测向量与训练环境逐位对齐)。
+\section*{一、一个仓,四层栈}
+\textbf{① 运控技能层}(MuJoCo 3.17 + Unitree Go2,资产随仓离线可用):QuadVel(前进/后退/转向指令跟踪,显式后退带)、QuadJump(腾空最高点)、QuadRoll(绕体轴累计翻滚);200Hz 物理 / 50Hz 策略 / 计算力矩 PD(力矩限幅取 MJCF)/ 域随机化(质量、摩擦、初始姿态)。
+\textbf{② 导航策略层}:差速(轮式)与全向(四足 $v_x,v_y,\omega$ 指令域)双运动学环境,PPO/SAC/TD3,TorchScript 导出,\texttt{rl\_nav\_bridge} ROS~2 桥接(Humble 实机冒烟通过)。
+\textbf{③ 全局规划层}:A*/Dijkstra/Greedy + Theta* 视线捷径;分层导航对照实验。
+\textbf{④ SLAM 巡检层}:frontier 探索 $\to$ 分水岭分区 $\to$ 视点采样 $\to$ 跨视角去重 $\to$ Markdown/JSON 报告;离线 demo 零 ROS 依赖。
 
-\section*{二、真实实验结果(3 $\times$ 28 核主机并行,100 回合 held-out)}
+\section*{二、核心实测结果(3 $\times$ 28 核主机)}
 \begin{table}[h]\centering\small
-\begin{tabular}{llrrrrrr}
+\begin{tabular}{llrrrr}
 \toprule
-run & 算法/运动学 & 成功率 & 碰撞率 & 超时率 & 平均步数 & 路径效率 & 训练耗时\\
+实验 & 方案 & 成功率 & 碰撞率 & 路径效率 & 训练耗时\\
 \midrule
-ppo\_diff  & PPO/差速   & 85\% & 8\%  & 7\%  & 140.7 & 0.996 & \textbf{122 s}\\
-ppo\_omni  & PPO/全向   & 84\% & 10\% & 6\%  & 140.2 & 0.968 & 124 s\\
-sac\_diff  & SAC/差速   & \textbf{88\%} & \textbf{3\%} & 9\% & 153.9 & 0.962 & 927 s\\
-sac\_omni  & SAC/全向   & 84\% & 11\% & 5\%  & 144.0 & 0.935 & 931 s\\
-td3\_diff  & TD3/差速   & 85\% & \textbf{3\%} & 12\% & 160.4 & 0.964 & 858 s\\
-td3\_omni  & TD3/全向   & 84\% & 12\% & 4\%  & 127.2 & 0.920 & 849 s\\
+导航·差速 & PPO / SAC / TD3 & 85 / \textbf{88} / 85\% & 8 / \textbf{3} / \textbf{3}\% & 0.96--1.00 & 122--858 s\\
+导航·全向(四足) & PPO / SAC / TD3 & 84 / 84 / 84\% & 10--12\% & 0.92--0.97 & 124--931 s\\
+\midrule
+分层对照 & 纯 RL & 92\% & 6\% & 0.983 & ---\\
+(50 世界) & \textbf{A* 全局 + RL 局部} & \textbf{94\%} & \textbf{4\%} & 0.983 & ---\\
 \bottomrule
 \end{tabular}
 \end{table}
-\textbf{读数}:SAC 在差速场景以 88\% 成功率与 3\% 碰撞率居首;PPO 借 8 并行环境把 600k 步压到 2 分钟(4926 fps);
-全向(四足指令域 vx,vy,$\omega$)下三者收敛于 84\%。向量化 raycast 使单环境吞吐 12k+ fps。
+\textbf{运控技能}(PPO 800k,CPU 从零):直立率 100\%、站高 0.248 m、线速度跟踪误差 0.484 m/s、腾空 0 cm、翻滚 3.3°。诚实结论:CPU 预算收敛到``稳定站立 + 弱跟踪'';步态级技能需 Isaac 级 10\textsuperscript{9} 步预算——本仓贡献在任务/奖励/协议定义(奖励有向性有单元测试背书)与给 GPU 训练的即插即用接口。
 
-\section*{三、全向动作域 $=$ 四足运控指令域}
-四足 RL 运控栈(Spot/Go2 类)消费的速度指令恰为 $(v_x, v_y, \omega_z)$。
-本套件的 omni 环境动作即按此设计并配真实量纲
-($v_x \le 0.50$ m/s,$v_y \le 0.35$ m/s,$\omega \le 1.0$ rad/s),
-因此训练出的策略可直接替换四足系统中的局部规划器,与 Nav2 的行为树/恢复行为共存。
+\section*{三、SLAM 巡检离线 demo(实测样例)}
+12m$\times$12m 合成占据图 $\to$ 2 frontier 簇 $\to$ 2 分区 $\to$ 3 视点 $\to$ 8 条去重检测 $\to$ \texttt{mission\_report.md} 落盘;一条命令:\texttt{python -m nav\_rl.inspection.demo}。ROS~2 全栈部署(SLAM Toolbox/Nav2/任务状态机)见配套 quadruped\_inspection\_ws 工作区。
 
 \section*{四、快速开始}
 \begin{lstlisting}
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m nav_rl.train --algo sac --kinematics diff \
-    --steps 200000 --out runs/sac_diff
-.venv/bin/python -m nav_rl.evaluate --run runs/sac_diff --episodes 100
-.venv/bin/python -m nav_rl.export_policy --run runs/sac_diff --out exports
-# ROS 2 桥接(Humble 实测通过):scripts/smoke_ros_bridge.sh
+pip install mujoco opencv-python-headless
+.venv/bin/python -m nav_rl.train --algo sac --task nav --kinematics diff
+.venv/bin/python -m nav_rl.train --algo ppo --task vel      # jump / roll
+.venv/bin/python -m nav_rl.planners.hierarchical_eval --run runs/ppo_diff
+.venv/bin/python -m nav_rl.inspection.demo
+.venv/bin/python -m pytest tests/ -q     # 20 项测试
 \end{lstlisting}
 
 \section*{五、链接}
-仓库:\url{https://github.com/aitachi/nav-rl-suite}\quad
-许可证:Apache-2.0\quad
+仓库:\url{https://github.com/aitachi/nav-rl-suite}\quad 许可证:Apache-2.0\\
 实验主机:wen01/wen02/wen03(Ubuntu 22.04,28 核),2026-12-06/07。
 
 \end{document}

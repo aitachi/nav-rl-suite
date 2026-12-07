@@ -1,0 +1,11 @@
+{
+  "run": "td3_quad_vel",
+  "algo": "td3",
+  "task": "vel",
+  "episodes": 20,
+  "eval_seed_base": 20000,
+  "lin_err_mean": 0.5003,
+  "ang_err_mean": 0.3325,
+  "height_mean": 0.239,
+  "upright_rate": 1.0
+}

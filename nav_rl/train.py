@@ -25,18 +25,28 @@ from stable_baselines3.common.noise import NormalActionNoise
 from stable_baselines3.common.utils import set_random_seed
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
 
+import nav_rl.locomotion  # noqa: F401  registers QuadVel/Jump/Roll
 from nav_rl.envs.nav_env import NavEnv
+from nav_rl.locomotion.quad_tasks import (
+    QuadJumpEnv,
+    QuadRollEnv,
+    QuadVelEnv,
+)
 
 ALGOS = ('ppo', 'sac', 'td3')
+TASKS = ('nav', 'vel', 'jump', 'roll')
 
 
-def make_env(kinematics: str, seed: int, rank: int, monitor_dir: str):
-    def _init():
-        env = NavEnv(kinematics=kinematics)
-        env.reset(seed=seed + rank)
-        return Monitor(env, os.path.join(monitor_dir, f'monitor_{rank}'))
-    set_random_seed(seed + rank)
-    return _init
+def make_task_env(task: str, kinematics: str):
+    if task == 'nav':
+        return NavEnv(kinematics=kinematics)
+    if task == 'vel':
+        return QuadVelEnv()
+    if task == 'jump':
+        return QuadJumpEnv()
+    if task == 'roll':
+        return QuadRollEnv()
+    raise ValueError(f'unknown task {task}')
 
 
 def build_model(algo: str, env, seed: int, device: str):
@@ -65,6 +75,7 @@ def build_model(algo: str, env, seed: int, device: str):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--algo', required=True, choices=ALGOS)
+    parser.add_argument('--task', default='nav', choices=TASKS)
     parser.add_argument('--kinematics', default='diff',
                         choices=['diff', 'omni'])
     parser.add_argument('--steps', type=int, default=None)
@@ -81,19 +92,37 @@ def main() -> None:
     torch.set_num_threads(int(os.environ.get('NAVRTL_TORCH_THREADS', '4')))
 
     default_steps = {'ppo': 600_000, 'sac': 250_000, 'td3': 250_000}
-    steps = args.steps or default_steps[args.algo]
-    out = args.out or f'runs/{args.algo}_{args.kinematics}'
+    task_steps = {('nav', 'ppo'): 600_000, ('nav', 'sac'): 250_000,
+                  ('nav', 'td3'): 250_000,
+                  ('vel', 'ppo'): 1_000_000, ('vel', 'sac'): 400_000,
+                  ('vel', 'td3'): 400_000,
+                  ('jump', 'ppo'): 300_000, ('jump', 'sac'): 150_000,
+                  ('jump', 'td3'): 150_000,
+                  ('roll', 'ppo'): 400_000, ('roll', 'sac'): 200_000,
+                  ('roll', 'td3'): 200_000}
+    steps = args.steps or task_steps.get((args.task, args.algo),
+                                         default_steps[args.algo])
+    out = args.out or (f'runs/{args.algo}_{args.kinematics}'
+                       if args.task == 'nav'
+                       else f'runs/{args.algo}_quad_{args.task}')
     os.makedirs(out, exist_ok=True)
 
-    if args.algo == 'ppo' and args.n_envs > 1:
-        train_env = SubprocVecEnv([make_env(args.kinematics, args.seed, r, out)
-                                   for r in range(args.n_envs)],
-                                  start_method='forkserver')
-    else:
-        train_env = DummyVecEnv([make_env(args.kinematics, args.seed, 0, out)])
+    def _task_thunk(rank: int):
+        def _init():
+            env = make_task_env(args.task, args.kinematics)
+            env.reset(seed=args.seed + rank)
+            return Monitor(env, os.path.join(out, f'monitor_{rank}'))
+        set_random_seed(args.seed + rank)
+        return _init
 
-    eval_env = Monitor(NavEnv(kinematics=args.kinematics,
-                              randomize_world=True),
+    if args.algo == 'ppo' and args.n_envs > 1:
+        train_env = SubprocVecEnv(
+            [_task_thunk(r) for r in range(args.n_envs)],
+            start_method='forkserver')
+    else:
+        train_env = DummyVecEnv([_task_thunk(0)])
+
+    eval_env = Monitor(make_task_env(args.task, args.kinematics),
                        os.path.join(out, 'eval_monitor'))
     eval_callback = EvalCallback(
         eval_env, best_model_save_path=out, log_path=out,
@@ -102,7 +131,8 @@ def main() -> None:
         n_eval_episodes=20, deterministic=True)
 
     model = build_model(args.algo, train_env, args.seed, args.device)
-    config = {'algo': args.algo, 'kinematics': args.kinematics,
+    config = {'algo': args.algo, 'task': args.task,
+              'kinematics': args.kinematics,
               'steps': steps, 'seed': args.seed, 'n_envs': args.n_envs,
               'sb3': model.__class__.__name__,
               'started': time.strftime('%Y-%m-%d %H:%M:%S')}

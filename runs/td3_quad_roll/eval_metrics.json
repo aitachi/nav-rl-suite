@@ -1,0 +1,10 @@
+{
+  "run": "td3_quad_roll",
+  "algo": "td3",
+  "task": "roll",
+  "episodes": 20,
+  "eval_seed_base": 20000,
+  "roll_mean_deg": 2.4,
+  "roll_max_deg": 4.9,
+  "roll_300deg_rate": 0.0
+}

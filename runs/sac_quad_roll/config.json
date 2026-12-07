@@ -1,0 +1,12 @@
+{
+  "algo": "sac",
+  "task": "roll",
+  "kinematics": "diff",
+  "steps": 200000,
+  "seed": 1,
+  "n_envs": 1,
+  "sb3": "SAC",
+  "started": "2026-12-07 11:12:42",
+  "wall_time_s": 990.9,
+  "fps": 201.8
+}
