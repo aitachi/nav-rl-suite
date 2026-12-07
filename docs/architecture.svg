@@ -1,0 +1,148 @@
+<svg viewBox="0 0 1150 860" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
+<defs>
+<marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#be3455"/></marker>
+<marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5d6b80"/></marker>
+</defs>
+<rect width="1150" height="860" fill="#f4f7fb"/>
+<line x1="0" y1="0" x2="0" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="50" y1="0" x2="50" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="100" y1="0" x2="100" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="150" y1="0" x2="150" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="200" y1="0" x2="200" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="250" y1="0" x2="250" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="300" y1="0" x2="300" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="350" y1="0" x2="350" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="400" y1="0" x2="400" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="450" y1="0" x2="450" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="500" y1="0" x2="500" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="550" y1="0" x2="550" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="600" y1="0" x2="600" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="650" y1="0" x2="650" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="700" y1="0" x2="700" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="750" y1="0" x2="750" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="800" y1="0" x2="800" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="850" y1="0" x2="850" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="900" y1="0" x2="900" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="950" y1="0" x2="950" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="1000" y1="0" x2="1000" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="1050" y1="0" x2="1050" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="1100" y1="0" x2="1100" y2="860" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="0" x2="1150" y2="0" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="50" x2="1150" y2="50" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="100" x2="1150" y2="100" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="150" x2="1150" y2="150" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="200" x2="1150" y2="200" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="250" x2="1150" y2="250" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="300" x2="1150" y2="300" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="350" x2="1150" y2="350" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="400" x2="1150" y2="400" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="450" x2="1150" y2="450" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="500" x2="1150" y2="500" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="550" x2="1150" y2="550" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="600" x2="1150" y2="600" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="650" x2="1150" y2="650" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="700" x2="1150" y2="700" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="750" x2="1150" y2="750" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="800" x2="1150" y2="800" stroke="#e3eaf2" stroke-width="1"/>
+<line x1="0" y1="850" x2="1150" y2="850" stroke="#e3eaf2" stroke-width="1"/>
+<rect x="128" y="20" width="640" height="72" rx="14" fill="#0c3450"/>
+<text x="448" y="50" text-anchor="middle" fill="#fff" font-size="21" font-weight="800">nav-rl-suite</text>
+<text x="448" y="74" text-anchor="middle" fill="#9fb3c8" font-size="12">四足自主导航全栈 · 4 模块 · 27 实测 runs · 单仓单源</text>
+<g id="L0">
+<rect x="128" y="128" width="640" height="148" rx="14" fill="#075985"/>
+<rect x="128" y="128" width="8" height="148" rx="4" fill="rgba(255,255,255,.35)"/>
+<text x="154" y="158" fill="#fff" font-size="16" font-weight="700" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">① locomotion 运控技能层</text>
+<text x="154" y="182" fill="#ffffff" font-size="12" font-weight="600" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">MuJoCo + Unitree Go2(资产随仓离线,MJX GPU 56k fps)</text>
+<text x="154" y="205" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">QuadVel 前进/后退/转向 · QuadJump 腾空 · QuadRoll 翻滚</text>
+<text x="154" y="228" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">200 Hz 物理 / 50 Hz 策略 / 计算力矩 PD / 域随机化</text>
+<text x="154" y="251" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">12 runs:CPU 9 + GPU 消融 3(SAC-CPU 0.277 m/s 最优)</text>
+</g>
+<g id="L1">
+<rect x="128" y="300" width="640" height="148" rx="14" fill="#0e7490"/>
+<rect x="128" y="300" width="8" height="148" rx="4" fill="rgba(255,255,255,.35)"/>
+<text x="154" y="330" fill="#fff" font-size="16" font-weight="700" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">② navigation 导航策略层</text>
+<text x="154" y="354" fill="#ffffff" font-size="12" font-weight="600" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">Gymnasium:diff(差速轮式)| omni(四足 vx,vy,ω 指令域)</text>
+<text x="154" y="377" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">16 线激光 + 目标极坐标观测 · 域随机化三件套</text>
+<text x="154" y="400" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">PPO / SAC / TD3 → TorchScript 导出</text>
+<text x="154" y="423" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">6 runs:SAC-diff 88% 成功 / 3% 碰撞;PPO 600k 仅 122 s</text>
+</g>
+<g id="L2">
+<rect x="128" y="472" width="640" height="148" rx="14" fill="#b45309"/>
+<rect x="128" y="472" width="8" height="148" rx="4" fill="rgba(255,255,255,.35)"/>
+<text x="154" y="502" fill="#fff" font-size="16" font-weight="700" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">③ planners 全局规划层</text>
+<text x="154" y="526" fill="#ffffff" font-size="12" font-weight="600" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">A* / Dijkstra / Greedy + Theta* 视线捷径(禁切角)</text>
+<text x="154" y="549" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">占据栅格 ROS 语义 · 最优性/无切角单测</text>
+<text x="154" y="572" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">分层实验(v2 口径):A*+RL 92%/6% = 纯 RL 92%/6%</text>
+<text x="154" y="595" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">基准:4 规划器 × 3 规模 × 4 密度,Greedy 快 2-3×</text>
+</g>
+<g id="L3">
+<rect x="128" y="644" width="640" height="148" rx="14" fill="#6d28d9"/>
+<rect x="128" y="644" width="8" height="148" rx="4" fill="rgba(255,255,255,.35)"/>
+<text x="154" y="674" fill="#fff" font-size="16" font-weight="700" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">④ inspection SLAM 巡检层</text>
+<text x="154" y="698" fill="#ffffff" font-size="12" font-weight="600" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">frontier 探索(BFS 聚类 + 清距目标)→ 分水岭分区</text>
+<text x="154" y="721" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">视点采样(安全裕度)· 跨视角去重(0.6 m)· 报告</text>
+<text x="154" y="744" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">离线 demo 零 ROS 依赖;ROS 2 部署见 quadruped_inspection_ws</text>
+<text x="154" y="767" fill="rgba(255,255,255,.82)" font-size="12" font-weight="400" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">实测:2 分区 / 3 视点 / 8 去重检测 / Markdown 报告</text>
+</g>
+
+<path d="M96,644 L96,628" stroke="#be3455" stroke-width="3.5"
+      marker-end="url(#fa)"/>
+<rect x="18" y="623.0" width="86" height="26" rx="7"
+      fill="#fff0f0" stroke="#be3455"/>
+<text x="61" y="641.0" text-anchor="middle"
+      fill="#b34242" font-size="10.5" font-weight="700"
+      font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">巡检目标</text>
+
+<path d="M96,472 L96,456" stroke="#be3455" stroke-width="3.5"
+      marker-end="url(#fa)"/>
+<rect x="18" y="451.0" width="86" height="26" rx="7"
+      fill="#fff0f0" stroke="#be3455"/>
+<text x="61" y="469.0" text-anchor="middle"
+      fill="#b34242" font-size="10.5" font-weight="700"
+      font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">A* 航点</text>
+
+<path d="M96,300 L96,284" stroke="#be3455" stroke-width="3.5"
+      marker-end="url(#fa)"/>
+<rect x="18" y="279.0" width="86" height="26" rx="7"
+      fill="#fff0f0" stroke="#be3455"/>
+<text x="61" y="297.0" text-anchor="middle"
+      fill="#b34242" font-size="10.5" font-weight="700"
+      font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">cmd_vel</text>
+<path d="M96,284 L96,284" />
+<rect x="18" y="310" width="156" height="30" rx="8" fill="#0c3450"/>
+<text x="96" y="330" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Go2 关节目标 50 Hz</text>
+<path d="M96,284 L96,308" stroke="#be3455" stroke-width="3.5" marker-end="url(#fa)"/>
+<rect x="796" y="638" width="8" height="-184" rx="4" fill="#5d6b80" opacity=".35"/>
+<rect x="738" y="600" width="124" height="32" rx="8" fill="#eef4fa" stroke="#5d6b80"/>
+<text x="800" y="621" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">SLAM /map 总线</text>
+<path d="M796,718.0 L764,718.0" stroke="#5d6b80" stroke-width="2.5" marker-end="url(#ga)"/>
+<path d="M796,546.0 L764,546.0" stroke="#5d6b80" stroke-width="2.5" marker-end="url(#ga)"/>
+<rect x="838" y="128" width="288" height="500" rx="14" fill="#334155"/>
+<text x="982.0" y="158" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">⚙ 共享工具链</text>
+<text x="982.0" y="177" text-anchor="middle" fill="#94a3b8" font-size="10.5">服务全部四层</text>
+<rect x="856" y="208" width="252" height="70" rx="10" fill="rgba(255,255,255,.07)"/>
+<text x="870" y="234" fill="#7dd3fc" font-size="12" font-weight="700">训练</text>
+<text x="870" y="254" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">PPO · SAC · TD3(CPU)· MJ</text>
+<text x="870" y="271" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">X GPU 批量</text>
+<rect x="856" y="294" width="252" height="70" rx="10" fill="rgba(255,255,255,.07)"/>
+<text x="870" y="320" fill="#7dd3fc" font-size="12" font-weight="700">环境</text>
+<text x="870" y="340" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">Gymnasium envs · Go2 MJC</text>
+<text x="870" y="357" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">F/meshes 离线资产</text>
+<rect x="856" y="380" width="252" height="70" rx="10" fill="rgba(255,255,255,.07)"/>
+<text x="870" y="406" fill="#7dd3fc" font-size="12" font-weight="700">调试</text>
+<text x="870" y="426" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">diagnose 诊断器 · 交互调试器 · 导</text>
+<text x="870" y="443" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">出链</text>
+<rect x="856" y="466" width="252" height="70" rx="10" fill="rgba(255,255,255,.07)"/>
+<text x="870" y="492" fill="#7dd3fc" font-size="12" font-weight="700">部署</text>
+<text x="870" y="512" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">rl_nav_bridge(ROS 2 实测)·</text>
+<text x="870" y="529" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif"> go2_loco_bridge</text>
+<rect x="856" y="552" width="252" height="70" rx="10" fill="rgba(255,255,255,.07)"/>
+<text x="870" y="578" fill="#7dd3fc" font-size="12" font-weight="700">质量</text>
+<text x="870" y="598" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">26 单测 · Sim2Sim 零漂移 · 公开</text>
+<text x="870" y="615" fill="#cbd5e1" font-size="10.5" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">勘误</text>
+<path d="M838,202 L790,202" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" opacity=".5"/>
+<path d="M838,374 L790,374" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" opacity=".5"/>
+<path d="M838,546 L790,546" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" opacity=".5"/>
+<path d="M838,718 L790,718" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" opacity=".5"/>
+<text x="575.0" y="842" text-anchor="middle" fill="#5d6b80" font-size="10.5">代码生成:scripts/draw_architecture.py · 红色=指令流 /map 总线=环境输入 / 虚线=工具支撑 · 2026-12-07</text>
+</svg>

@@ -4,25 +4,9 @@
 
 四足自主导航"大而全"单仓工程,四个模块层层堆叠、共享同一套评测与部署哲学:
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│ ① locomotion 运控技能层(MuJoCo + Unitree Go2)                     │
-│    QuadVel(前进/后退/转向指令跟踪) QuadJump(腾空) QuadRoll(翻滚)   │
-│    200Hz 物理 / 50Hz 策略 / 计算力矩 PD / 域随机化                  │
-├────────────────────────────────────────────────────────────────┤
-│ ② navigation 导航策略层(Gymnasium)                                │
-│    diff(差速轮式)与 omni(四足 vx,vy,ω 指令域)双运动学             │
-│    PPO/SAC/TD3 → TorchScript → rl_nav_bridge(ROS 2 实测)         │
-├────────────────────────────────────────────────────────────────┤
-│ ③ planners 全局规划层                                             │
-│    A*/Dijkstra/Greedy + Theta* 视线捷径;分层导航实验:             │
-│    A* 全局航点 + RL 局部策略 vs 纯 RL(50 世界对照)                 │
-├────────────────────────────────────────────────────────────────┤
-│ ④ inspection SLAM 巡检层                                          │
-│    frontier 探索 → 分水岭分区 → 视点采样 → 跨视角去重 → 报告        │
-│    离线 demo 零 ROS 依赖;ROS 2 部署见 quadruped_inspection_ws      │
-└────────────────────────────────────────────────────────────────┘
-```
+![nav-rl-suite architecture](docs/architecture.svg)
+
+*(矢量知识图谱,由 `scripts/draw_architecture.py` 代码生成;红色=指令流 / 灰总线=/map 环境输入 / 虚线=工具支撑)*
 
 ![ci](https://github.com/aitachi/nav-rl-suite/actions/workflows/ci.yml/badge.svg)
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
@@ -154,6 +138,8 @@ assets/unitree_go2/             # Go2 MJCF+meshes(离线自带,含 MJX 变体)
 scripts/                        # 三机协议 + ROS 冒烟 + 调试器
 tests/                          # 26 项单元测试
 runs/ exports/ results/         # 真实实验产物
+docs/architecture.svg           # README 知识图谱(代码生成)
+docs/analysis_EN|ZH.html       # 双语全栈分析报告(10 图自包含)
 docs/locomotion_debug_guide.md  # 八步调试部署手册
 ```
 
