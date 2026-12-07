@@ -43,14 +43,24 @@
 
 | run | 算法 | 直立率 | 站高 (m) | **线速度跟踪误差** | 角速度误差 | 腾空 (cm) | 翻滚 (°) |
 |-----|------|--------|----------|-------------------|-----------|-----------|----------|
-| ppo_quad_vel | PPO 800k | 100% | 0.248 | 0.484 m/s | 0.50 rad/s | — | — |
-| ppo_quad_vel_1p5m | PPO 1.5M | 100% | 0.243 | 0.493 m/s | 0.47 rad/s | — | — |
-| **sac_quad_vel** | **SAC 300k** | 100% | **0.256** | **0.277 m/s** | 0.37 rad/s | — | — |
-| td3_quad_vel | TD3 300k | 100% | 0.239 | 0.500 m/s | **0.33 rad/s** | — | — |
+| ppo_quad_vel | PPO 800k CPU | 100% | 0.248 | 0.484 m/s | 0.50 rad/s | — | — |
+| ppo_quad_vel_1p5m | PPO 1.5M CPU | 100% | 0.243 | 0.493 m/s | 0.47 rad/s | — | — |
+| **sac_quad_vel** | **SAC 300k CPU** | 100% | **0.256** | **0.277 m/s** | 0.37 rad/s | — | — |
+| td3_quad_vel | TD3 300k CPU | 100% | 0.239 | 0.500 m/s | **0.33 rad/s** | — | — |
 | ppo/sac/td3_quad_jump | 各 150–250k | — | — | — | — | 0 | — |
 | ppo/sac/td3_quad_roll | 各 200–300k | — | — | — | — | — | 2.4–3.3 |
 
-**读数**:①三算法全部收敛到"100% 直立稳定站桩 + 部分指令跟踪",无一摔机;②**SAC(最大熵)以 0.277 m/s 的跟踪误差显著最优**——熵正则在力矩级探索上价值凸显;③PPO 从 800k 加到 1.5M 无增益(0.484→0.493),**预算瓶颈实锤**:步态级技能(真正跑/跳/翻)需要 Isaac 级 10⁹ 步量级并行预算。本仓的贡献是**任务/奖励/协议定义与评测基线**(奖励有向性有单元测试背书),为 GPU 训练提供即插即用接口。
+**GPU 三轮消融(MuJoCo MJX @ wen01 RTX3090,2048 并行环境,GPU 占用 90%,56,500 fps=CPU 的 300×)**:
+
+| run | 配方 | 步数 | 线速误差 | 直立率 | 训练耗时 |
+|-----|------|------|----------|--------|----------|
+| ppo_mjx_vel_s1 | 基线奖励 | 50M | 0.475 m/s | 100% | 15 min |
+| **ppo_mjx_vel_v2** | **锐化跟踪(3.0×)+低存活奖** | 100M | **0.457 m/s** | 90% | 29 min |
+| ppo_mjx_vel_v3 | +3Hz 相位时钟(legged_gym 配方) | 100M | 0.466 m/s | 85% | 29 min |
+
+**关键实证(诚实)**:预算 125×(800k→100M)+奖励锐化+相位时钟仍困于站桩局部最优——但 Sim2Sim 诊断(调试器遥测)揭示 v2 策略实为"**蹬一下再僵直**":给 cmd 0.5 后前 50 步真实速度 0.66→0.52 m/s(超指令冲量),随后动作完全冻结。**突破方向已收窄**:①动作语义从位置偏移改为绝对关节角+更高 PD 增益;②MJX 求解器接触精度(pyramidal cone/iterations=1)不足以支撑连续步态;③加地形课程。GPU 管道(环境+适配器+56k fps)本身即产出——换配方即插即跑。
+
+**Sim2Sim 验证**:GPU 训练的 v2 模型在 CPU MuJoCo 环境零漂移运行(站高/限位/终止行为一致)——跨物理后端迁移成立,`diagnose.py` 与调试器全链路可用。
 
 ## 模块二:RL 导航(核心成果)
 
@@ -113,13 +123,16 @@ pip install mujoco opencv-python-headless   # locomotion / inspection 模块
 
 # 导航(核心)
 .venv/bin/python -m nav_rl.train --algo sac --task nav --kinematics diff
-# 运控技能
+# 运控技能(CPU)
 .venv/bin/python -m nav_rl.train --algo ppo --task vel   # jump / roll 同理
+# 运控技能(GPU,MJX 批量,56k fps)
+pip install "jax[cuda12]" mujoco-mjx
+python -m train_mjx --num-envs 2048 --steps 100000000
 # 分层对照
 .venv/bin/python -m nav_rl.planners.hierarchical_eval --run runs/ppo_diff
 # 巡检 demo
 .venv/bin/python -m nav_rl.inspection.demo
-# 测试(20 项)
+# 测试(26 项)
 .venv/bin/python -m pytest tests/ -q
 ```
 
@@ -128,17 +141,20 @@ pip install mujoco opencv-python-headless   # locomotion / inspection 模块
 ```
 nav_rl/
 ├── envs/            # 导航环境(双运动学 + 域随机化 + 向量化 raycast)
-├── locomotion/      # 四足运控:quad_base + vel/jump/roll 三任务 + 评测器
+├── locomotion/      # 四足运控:CPU(quad_base/tasks)+ GPU(quad_mjx)+ 评测/诊断器
 ├── planners/        # A*/Dijkstra/Greedy/Theta* + 分层导航实验
 ├── inspection/      # frontier/分区/视点/报告巡检核 + 离线 demo
 ├── perception/      # 跨视角检测去重核
 ├── train.py         # 统一入口:--task nav|vel|jump|roll --algo ppo|sac|td3
+├── train_mjx.py     # GPU 批量训练(MJXVecEnv + PPO,2048 环境)
 ├── evaluate.py / export_policy.py / plots.py
-ros2_ws/src/rl_nav_bridge/      # ROS 2 桥接(Humble 实测)
-assets/unitree_go2/             # Go2 MJCF+meshes(离线自带)
-scripts/                        # 三机协议 + ROS 冒烟 + 运控协议
-tests/                          # 20 项单元测试
+ros2_ws/src/rl_nav_bridge/      # 导航 ROS 2 桥接(Humble 实测)
+ros2_ws/src/go2_loco_bridge/    # Go2 低层运控部署桥(50Hz+安全护栏)
+assets/unitree_go2/             # Go2 MJCF+meshes(离线自带,含 MJX 变体)
+scripts/                        # 三机协议 + ROS 冒烟 + 调试器
+tests/                          # 26 项单元测试
 runs/ exports/ results/         # 真实实验产物
+docs/locomotion_debug_guide.md  # 八步调试部署手册
 ```
 
 ## 工程注记(踩坑沉淀)

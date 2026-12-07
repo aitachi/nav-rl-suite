@@ -12,15 +12,27 @@ from .quad_base import CTRL_DT, HOME_BASE_Z, QuadBaseEnv
 
 
 class QuadVelEnv(QuadBaseEnv):
-    """Track (vx, vy, wz) commands incl. an explicit backward band."""
+    """Track (vx, vy, wz) commands incl. an explicit backward band.
+
+    with_clock=True appends a 3 Hz sin/cos gait-phase observation, matching
+    the MJX GPU training recipe (legged_gym-style phase clock) so GPU-trained
+    policies evaluate zero-drift here.
+    """
 
     CMD_RESAMPLE_STEPS = int(5.0 / CTRL_DT)
+    PHASE_FREQ_HZ = 3.0
 
-    def __init__(self, backward_prob: float = 0.4, **kwargs) -> None:
+    def __init__(self, backward_prob: float = 0.4, with_clock: bool = False,
+                 **kwargs) -> None:
         kwargs.setdefault('episode_len_s', 8.0)
         super().__init__(**kwargs)
         self.backward_prob = backward_prob
+        self.with_clock = with_clock
         self._cmd_steps = 0
+        self._phase = 0.0
+        if with_clock:
+            self.observation_space = __import__('gymnasium').spaces.Box(
+                low=-10.0, high=10.0, shape=(47,), dtype=np.float32)
 
     def _sample_command(self, rng: np.random.Generator) -> np.ndarray:
         if rng.random() < self.backward_prob:
@@ -31,14 +43,25 @@ class QuadVelEnv(QuadBaseEnv):
         wz = rng.uniform(-1.0, 1.0)
         return np.array([vx, vy, wz])
 
+    def _observe(self, rng=None):
+        obs = super()._observe()
+        if self.with_clock:
+            clock = np.array([np.sin(self._phase), np.cos(self._phase)],
+                             dtype=np.float32)
+            obs = np.concatenate([obs, clock]).astype(np.float32)
+        return obs
+
     def reset(self, **kwargs):
         obs, info = super().reset(**kwargs)
         self._cmd_steps = 0
+        self._phase = 0.0
         return obs, info
 
     def step(self, action):
         obs, reward, term, trunc, info = super().step(action)
         self._cmd_steps += 1
+        self._phase = (self._phase + 2 * np.pi * self.PHASE_FREQ_HZ
+                       * 0.008) % (2 * np.pi)
         if self._cmd_steps >= self.CMD_RESAMPLE_STEPS:
             rng = self.np_random or np.random.default_rng()
             self._cmd = self._sample_command(rng)

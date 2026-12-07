@@ -29,9 +29,10 @@ ALGO_CLS = {'ppo': PPO, 'sac': SAC, 'td3': TD3}
 EVAL_SEED_BASE = 20_000
 
 
-def make_env(task: str):
-    return {'vel': QuadVelEnv, 'jump': QuadJumpEnv,
-            'roll': QuadRollEnv}[task]()
+def make_env(task: str, backend: str = 'cpu'):
+    clock = backend == 'mjx-gpu' and task == 'vel'
+    return {'vel': lambda: QuadVelEnv(with_clock=clock),
+            'jump': QuadJumpEnv, 'roll': QuadRollEnv}[task]()
 
 
 def evaluate_run(run_dir: str, episodes: int) -> Dict:
@@ -43,7 +44,7 @@ def evaluate_run(run_dir: str, episodes: int) -> Dict:
         model_path = os.path.join(run_dir, 'final_model')
     model = ALGO_CLS[config['algo']].load(model_path)
 
-    env = make_env(task)
+    env = make_env(task, config.get('backend', 'cpu'))
     metrics: List[Dict] = []
     for ep in range(episodes):
         obs, _ = env.reset(seed=EVAL_SEED_BASE + ep)
